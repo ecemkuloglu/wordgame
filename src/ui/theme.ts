@@ -12,4 +12,8 @@ export const colors = {
   text: '#f5e9d0',
   muted: '#b8b2d6',
   accent: '#ffc46b',
+  stone: '#8d8aa3',
+  stoneDark: '#5e5b75',
+  ice: 'rgba(170, 220, 255, 0.45)',
+  iceEdge: '#cdeeff',
 };

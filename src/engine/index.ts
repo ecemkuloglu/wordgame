@@ -7,3 +7,5 @@ export * from './scoring';
 export * from './solver';
 export * from './turn';
 export * from './dictionary';
+export * from './level';
+export * from './goals';

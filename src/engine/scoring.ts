@@ -1,5 +1,5 @@
 import { LETTER_POINTS, isTrLetter } from './alphabet';
-import { type Grid, type Pos, type Special, inBounds, posKey, tileAt } from './grid';
+import { type Grid, type Pos, type Special, inBounds, isLetterTile, posKey, tileAt } from './grid';
 
 export const MIN_WORD_LENGTH = 3;
 
@@ -33,7 +33,7 @@ export function cellsToClear(g: Grid, path: Pos[]): Pos[] {
   while (queue.length) {
     const p = queue.shift()!;
     const k = posKey(p);
-    if (out.has(k) || !inBounds(g, p)) continue;
+    if (out.has(k) || !inBounds(g, p) || !isLetterTile(tileAt(g, p))) continue; // blasts don't break stones
     out.set(k, p);
     const special = tileAt(g, p)?.special;
     if (special === 'bomb') {
@@ -42,5 +42,5 @@ export function cellsToClear(g: Grid, path: Pos[]): Pos[] {
       for (let c = 0; c < g.cols; c++) queue.push({ r: p.r, c });
     }
   }
-  return [...out.values()].filter((p) => tileAt(g, p) !== null);
+  return [...out.values()];
 }

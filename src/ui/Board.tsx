@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { FadeOut } from 'react-native-reanimated';
 
 import { type Grid, type Pos, posKey } from '@/engine';
 import { type BoardLayout, cellAt, cellOrigin, stride } from '@/game/hitTest';
@@ -74,6 +75,20 @@ export function Board({ grid, path, pathValid, width, onDragTo, onRelease }: Pro
               );
             }),
           )}
+          {grid.ice?.flatMap((row, r) =>
+            row.map((iced, c) => {
+              if (!iced) return null;
+              const o = cellOrigin(layout, { r, c });
+              return (
+                <Animated.View
+                  key={`ice-${r}-${c}`}
+                  exiting={FadeOut.duration(250)}
+                  pointerEvents="none"
+                  style={[styles.ice, { left: o.x - 2, top: o.y - 2, width: layout.tile + 4, height: layout.tile + 4, borderRadius: layout.tile * 0.24 }]}
+                />
+              );
+            }),
+          )}
           <PathLine layout={layout} path={path} color={pathValid ? colors.valid : colors.selected} />
         </View>
       </View>
@@ -83,4 +98,5 @@ export function Board({ grid, path, pathValid, width, onDragTo, onRelease }: Pro
 
 const styles = StyleSheet.create({
   board: { backgroundColor: colors.panel, borderRadius: 18, overflow: 'hidden' },
+  ice: { position: 'absolute', backgroundColor: colors.ice, borderWidth: 2, borderColor: colors.iceEdge },
 });

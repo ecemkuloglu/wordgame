@@ -1,4 +1,4 @@
-import { type Grid, type Pos, posKey, tileAt } from './grid';
+import { type Grid, type Pos, isLetterTile, posKey, tileAt } from './grid';
 import { MIN_WORD_LENGTH } from './scoring';
 import type { Trie } from './trie';
 
@@ -16,7 +16,7 @@ function search(g: Grid, trie: Trie, maxLen: number, visit: (word: string, path:
   const dfs = (p: Pos, prefix: string) => {
     if (stop) return;
     const t = tileAt(g, p);
-    if (!t || used.has(posKey(p))) return;
+    if (!isLetterTile(t) || used.has(posKey(p))) return;
     const word = prefix + t.letter;
     if (!trie.hasPrefix(word)) return;
     used.add(posKey(p));
@@ -48,4 +48,16 @@ export function findAllWords(g: Grid, trie: Trie, maxLen = 8): Map<string, Pos[]
     return false;
   });
   return words;
+}
+
+/** Path of a word (up to `maxLen` letters) that uses at least one of the `targets` cells, or null. */
+export function findWordThrough(g: Grid, trie: Trie, targets: Pos[], maxLen = 4): Pos[] | null {
+  const keys = new Set(targets.map(posKey));
+  let found: Pos[] | null = null;
+  search(g, trie, maxLen, (_w, path) => {
+    if (!path.some((p) => keys.has(posKey(p)))) return false;
+    found = path;
+    return true;
+  });
+  return found;
 }

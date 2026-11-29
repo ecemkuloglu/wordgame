@@ -29,6 +29,16 @@ export function Tile({ tile, x, y, fromY, size, state }: Props) {
   // Animate `top` (not a transform) so the ZoomOut exit animation can own `transform`.
   const style = useAnimatedStyle(() => ({ top: top.value }));
 
+  if (tile.kind === 'stone') {
+    return (
+      <Animated.View exiting={ZoomOut.duration(220)} pointerEvents="none" style={[styles.wrap, { left: x, width: size, height: size }, style]}>
+        <View style={[styles.face, styles.stone, { borderRadius: size * 0.45 }]}>
+          <Text style={{ fontSize: size * 0.42 }}>🪨</Text>
+        </View>
+      </Animated.View>
+    );
+  }
+
   const bg = state === 'valid' ? colors.valid : state === 'selected' ? colors.selected : colors.tile;
   const badge = tile.special === 'bomb' ? '✸' : tile.special === 'row' ? '⇔' : null;
   const ring = tile.special === 'bomb' ? colors.bomb : tile.special === 'row' ? colors.row : 'transparent';
@@ -58,6 +68,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.tileShadow,
   },
   letter: { fontWeight: '800', color: colors.tileText },
+  stone: { backgroundColor: colors.stone, borderColor: colors.stoneDark, borderBottomColor: colors.stoneDark },
   points: { position: 'absolute', right: '10%', bottom: '4%', fontWeight: '700', color: colors.tileText, opacity: 0.55 },
   badge: { position: 'absolute', left: '8%', top: '2%', fontWeight: '900' },
 });

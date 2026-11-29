@@ -1,4 +1,4 @@
-import { type Grid, type Pos, inBounds, tileAt } from './grid';
+import { type Grid, type Pos, inBounds, isLetterTile, tileAt } from './grid';
 
 /** Neighbours in all 8 directions; a tile is not its own neighbour. */
 export function isAdjacent(a: Pos, b: Pos): boolean {
@@ -15,7 +15,7 @@ export function pathContains(path: Pos[], p: Pos): boolean {
 
 /** Can the drag continue onto `p`? Must be on the board, filled, adjacent to the end, and unused. */
 export function canExtend(g: Grid, path: Pos[], p: Pos): boolean {
-  if (!inBounds(g, p) || !tileAt(g, p)) return false;
+  if (!inBounds(g, p) || !isLetterTile(tileAt(g, p))) return false;
   if (path.length === 0) return true;
   return isAdjacent(path[path.length - 1], p) && !pathContains(path, p);
 }

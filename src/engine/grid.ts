@@ -6,8 +6,20 @@ export type Special = 'bomb' | 'row';
 export interface Tile {
   /** Stable id so the UI can animate a tile as it falls. */
   id: number;
+  /** Ignored for stones. */
   letter: Letter;
   special?: Special;
+  /** A stone can't be used in words; it falls like any tile and is collected at the bottom row. */
+  kind?: 'stone';
+}
+
+/** Can this tile be used in a word? */
+export function isLetterTile(t: Tile | null | undefined): t is Tile {
+  return !!t && t.kind !== 'stone';
+}
+
+export function isStone(t: Tile | null | undefined): boolean {
+  return !!t && t.kind === 'stone';
 }
 
 export interface Pos {
@@ -20,6 +32,8 @@ export interface Grid {
   rows: number;
   cols: number;
   cells: (Tile | null)[][];
+  /** Ice belongs to the cell, not the tile: it breaks when the tile on it is cleared. */
+  ice?: boolean[][];
 }
 
 /** Makes new tiles with unique ids and weighted random letters. */
@@ -29,6 +43,10 @@ export class TileFactory {
 
   make(letter?: Letter): Tile {
     return { id: this.nextId++, letter: letter ?? weightedPick(this.rng, LETTER_WEIGHTS) };
+  }
+
+  makeStone(): Tile {
+    return { id: this.nextId++, letter: 'A', kind: 'stone' };
   }
 
   get random(): Rng {
@@ -48,7 +66,7 @@ export function gridFromRows(rowsText: string[], factory: TileFactory): Grid {
 }
 
 export function cloneGrid(g: Grid): Grid {
-  return { rows: g.rows, cols: g.cols, cells: g.cells.map((row) => row.slice()) };
+  return { rows: g.rows, cols: g.cols, cells: g.cells.map((row) => row.slice()), ice: g.ice?.map((row) => row.slice()) };
 }
 
 export function inBounds(g: Grid, p: Pos): boolean {
@@ -97,16 +115,24 @@ export function refill(g: Grid, factory: TileFactory): Grid {
   return out;
 }
 
-/** Randomly rearrange the existing tiles (used when the board has no words). */
+/** Randomly rearrange the letter tiles (used when the board has no words). Stones stay put. */
 export function shuffleGrid(g: Grid, rng: Rng): Grid {
-  const tiles = g.cells.flat().filter((t): t is Tile => t !== null);
+  const spots: Pos[] = [];
+  const tiles: Tile[] = [];
+  g.cells.forEach((row, r) =>
+    row.forEach((t, c) => {
+      if (isLetterTile(t)) {
+        spots.push({ r, c });
+        tiles.push(t);
+      }
+    }),
+  );
   shuffleInPlace(rng, tiles);
   const out = cloneGrid(g);
-  let i = 0;
-  for (let r = 0; r < out.rows; r++) {
-    for (let c = 0; c < out.cols; c++) {
-      if (out.cells[r][c]) out.cells[r][c] = tiles[i++];
-    }
-  }
+  spots.forEach((p, i) => (out.cells[p.r][p.c] = tiles[i]));
   return out;
+}
+
+export function countIce(g: Grid): number {
+  return g.ice?.flat().filter(Boolean).length ?? 0;
 }
