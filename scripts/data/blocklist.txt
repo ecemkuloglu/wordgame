@@ -1,0 +1,45 @@
+# Words the game must never accept or suggest. One per line, lowercase.
+# "word"  = block exactly this word
+# "word*" = block every word starting with this (use only when no innocent word starts this way)
+# Starting list; to be reviewed by a native speaker.
+am
+amk
+aq
+göt
+götü
+götün
+götünü
+götten
+sik
+sike
+siki
+sikim
+sikin
+sikiş*
+sikik*
+siktir*
+sikti*
+sikerim*
+sikeyim*
+sikmek
+sikmiş*
+amcık*
+amına*
+orospu*
+yarrak*
+yarak
+yarağ*
+dalyarak*
+pezevenk*
+götvere*
+ibne*
+kahpe*
+kaltak*
+puşt*
+gavat*
+piç
+piçi
+piçler*
+taşak*
+kancık*
+şerefsiz*

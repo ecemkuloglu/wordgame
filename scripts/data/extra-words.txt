@@ -1,0 +1,5 @@
+# Common words to always accept even if the sources miss them. One per line, lowercase.
+kalan
+kalanlar
+eti
+internet

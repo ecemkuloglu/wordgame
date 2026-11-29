@@ -1,0 +1,15 @@
+export const colors = {
+  bg: '#1d1b2e',
+  panel: '#2a2742',
+  tile: '#f5e9d0',
+  tileShadow: '#c9b98f',
+  tileText: '#2b2540',
+  selected: '#ffc46b',
+  valid: '#7bd389',
+  invalid: '#ff7b7b',
+  bomb: '#ff9f5a',
+  row: '#7fb8ff',
+  text: '#f5e9d0',
+  muted: '#b8b2d6',
+  accent: '#ffc46b',
+};
