@@ -7,13 +7,16 @@ import { colors } from './theme';
 interface Props {
   session: Session;
   hasNext: boolean;
+  coinsEarned: number;
+  /** Offer to continue a lost level with extra moves, if affordable. */
+  extraMoves?: { count: number; cost: number; canAfford: boolean; onBuy: () => void };
   onNext: () => void;
   onRetry: () => void;
   onHome: () => void;
 }
 
 /** Win / lose card shown over the board when a level ends. */
-export function EndOverlay({ session, hasNext, onNext, onRetry, onHome }: Props) {
+export function EndOverlay({ session, hasNext, coinsEarned, extraMoves, onNext, onRetry, onHome }: Props) {
   if (session.status === 'playing') return null;
   const won = session.status === 'won';
   const stars = session.result?.stars ?? 0;
@@ -30,13 +33,22 @@ export function EndOverlay({ session, hasNext, onNext, onRetry, onHome }: Props)
             </Text>
             <Text style={styles.score}>{session.result!.finalScore} puan</Text>
             {session.movesLeft > 0 && <Text style={styles.bonus}>Kalan hamle bonusu dahil</Text>}
+            {coinsEarned > 0 && <Text style={styles.coins}>+{coinsEarned} 🪙</Text>}
           </>
         ) : (
           <Text style={styles.lostText}>Hedeflere ulaşamadın. Bir daha dene!</Text>
         )}
         <View style={styles.buttons}>
           {won && hasNext && <Button label="Sonraki bölüm" primary onPress={onNext} />}
-          <Button label={won ? 'Tekrar oyna' : 'Tekrar dene'} primary={!won} onPress={onRetry} />
+          {!won && extraMoves && (
+            <Button
+              label={`+${extraMoves.count} hamle · ${extraMoves.cost} 🪙`}
+              primary
+              disabled={!extraMoves.canAfford}
+              onPress={extraMoves.onBuy}
+            />
+          )}
+          <Button label={won ? 'Tekrar oyna' : 'Tekrar dene'} onPress={onRetry} />
           <Button label="Ana menü" onPress={onHome} />
         </View>
       </Animated.View>
@@ -44,12 +56,14 @@ export function EndOverlay({ session, hasNext, onNext, onRetry, onHome }: Props)
   );
 }
 
-function Button({ label, primary, onPress }: { label: string; primary?: boolean; onPress: () => void }) {
+function Button({ label, primary, disabled, onPress }: { label: string; primary?: boolean; disabled?: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.button, primary && styles.primary, pressed && { opacity: 0.8 }]}>
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => [styles.button, primary && styles.primary, (pressed || disabled) && { opacity: disabled ? 0.4 : 0.8 }]}>
       <Text style={[styles.buttonText, primary && styles.primaryText]}>{label}</Text>
     </Pressable>
   );
@@ -63,6 +77,7 @@ const styles = StyleSheet.create({
   stars: { fontSize: 44, color: colors.accent, letterSpacing: 4, marginVertical: 8 },
   score: { fontSize: 22, fontWeight: '700', color: colors.text },
   bonus: { fontSize: 13, color: colors.muted },
+  coins: { fontSize: 20, fontWeight: '800', color: colors.coin, marginTop: 4 },
   lostText: { fontSize: 16, color: colors.muted, textAlign: 'center', marginVertical: 12 },
   buttons: { alignSelf: 'stretch', gap: 10, marginTop: 16 },
   button: { paddingVertical: 14, borderRadius: 16, alignItems: 'center', backgroundColor: colors.bg },

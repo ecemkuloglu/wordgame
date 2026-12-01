@@ -13,6 +13,8 @@ interface Props {
   grid: Grid;
   path: Pos[];
   pathValid: boolean;
+  /** Highlighted hint word, shown while the player isn't dragging. */
+  hint?: Pos[];
   width: number;
   onDragTo: (pos: Pos) => void;
   onRelease: () => void;
@@ -21,7 +23,7 @@ interface Props {
 const GAP_RATIO = 0.12;
 const PADDING = 8;
 
-export function Board({ grid, path, pathValid, width, onDragTo, onRelease }: Props) {
+export function Board({ grid, path, pathValid, hint, width, onDragTo, onRelease }: Props) {
   const inner = width - PADDING * 2;
   const tile = inner / (grid.cols + (grid.cols - 1) * GAP_RATIO);
   const layout: BoardLayout = { rows: grid.rows, cols: grid.cols, tile, gap: tile * GAP_RATIO };
@@ -51,8 +53,11 @@ export function Board({ grid, path, pathValid, width, onDragTo, onRelease }: Pro
     },
   });
 
-  const selected = new Set(path.map(posKey));
-  const state: TileState = pathValid ? 'valid' : 'selected';
+  const showHint = path.length === 0 && !!hint;
+  const shown = showHint ? hint : path;
+  const selected = new Set(shown.map(posKey));
+  const state: TileState = showHint ? 'hint' : pathValid ? 'valid' : 'selected';
+  const lineColor = showHint ? colors.hint : pathValid ? colors.valid : colors.selected;
 
   return (
     <GestureDetector gesture={pan}>
@@ -89,7 +94,7 @@ export function Board({ grid, path, pathValid, width, onDragTo, onRelease }: Pro
               );
             }),
           )}
-          <PathLine layout={layout} path={path} color={pathValid ? colors.valid : colors.selected} />
+          <PathLine layout={layout} path={shown} color={lineColor} />
         </View>
       </View>
     </GestureDetector>

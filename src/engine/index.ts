@@ -9,3 +9,4 @@ export * from './turn';
 export * from './dictionary';
 export * from './level';
 export * from './goals';
+export * from './advice';

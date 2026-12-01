@@ -1,5 +1,5 @@
 import file from '../../../assets/dict/tr.json';
-import { type DictionaryFile, trieFromDictionary } from '../dictionary';
+import { type DictionaryFile, commonWords, trieFromDictionary } from '../dictionary';
 import { TileFactory, createGrid } from '../grid';
 import { createRng } from '../rng';
 import { findAllWords, findAnyWord } from '../solver';
@@ -15,7 +15,8 @@ describe('Turkish dictionary (real data)', () => {
   });
 
   it('stores only normalized Turkish words of 3–12 letters', () => {
-    for (const w of dict.words.split('\n')) {
+    for (const entry of dict.words.split('\n')) {
+      const w = entry.replace(/^\*/, '');
       expect(normalizeWord(w)).toBe(w);
       expect([...w].length).toBeGreaterThanOrEqual(3);
       expect([...w].length).toBeLessThanOrEqual(12);
@@ -39,5 +40,15 @@ describe('Turkish dictionary (real data)', () => {
       expect(findAnyWord(g, trie)).not.toBeNull();
       expect(findAllWords(g, trie).size).toBeGreaterThan(10);
     }
+  });
+});
+
+describe('familiar words (for hints)', () => {
+  const common = commonWords(dict);
+  it('includes everyday words and leaves out rare ones', () => {
+    for (const w of ['KİTAP', 'EVDE', 'GELİYORUM', 'ARABA']) expect(common.has(w)).toBe(true);
+    expect(common.has('FLEBİT')).toBe(false);
+    expect(common.size).toBeGreaterThan(20000);
+    for (const w of common) expect(trie.isWord(w)).toBe(true);
   });
 });

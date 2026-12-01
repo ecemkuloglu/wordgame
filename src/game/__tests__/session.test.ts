@@ -1,5 +1,5 @@
 import { type LevelDef, Trie, TileFactory, createRng, emptyProgress, gridFromRows } from '@/engine';
-import { currentWord, dragTo, isCurrentWordValid, newSession, release, type Session } from '../session';
+import { addMoves, currentWord, dragTo, isCurrentWordValid, newSession, release, shuffleBoard, showHint, type Session } from '../session';
 
 const trie = Trie.from(['kitap', 'kit', 'tak', 'kaz', 'pak', 'ara', 'ana', 'kar', 'nar', 'el', 'ela', 'kale', 'dal', 'zam', 'lam']);
 const level = (over: Partial<LevelDef> = {}): LevelDef => ({
@@ -82,5 +82,33 @@ describe('session', () => {
     const s = release(dragTo(fixed(), { r: 0, c: 0 }), trie);
     expect(s.path).toEqual([]);
     expect(s.feedback).toBeUndefined();
+  });
+});
+
+describe('helpers', () => {
+  it('shuffle keeps the same tiles and costs no move', () => {
+    const s = newSession(level({ moves: 5 }), trie);
+    const after = shuffleBoard(s, trie);
+    const ids = (x: Session) => x.grid.cells.flat().map((t) => t!.id).sort((a, b) => a - b);
+    expect(ids(after)).toEqual(ids(s));
+    expect(after.movesLeft).toBe(5);
+  });
+
+  it('hint highlights a real word, and dragging clears it', () => {
+    let s = showHint(fixed(level({ goals: [{ kind: 'score', target: 9999 }] })), trie);
+    expect(s.hint).toBeDefined();
+    expect(trie.isWord(s.hint!.map((p) => s.grid.cells[p.r][p.c]!.letter).join(''))).toBe(true);
+    s = dragTo(s, { r: 0, c: 0 });
+    expect(s.hint).toBeUndefined();
+  });
+
+  it('+moves continues a lost level but not a won one', () => {
+    let s = fixed(level({ moves: 1, goals: [{ kind: 'score', target: 9999 }] }));
+    s = release(drag(s, KAZ), trie);
+    expect(s.status).toBe('lost');
+    s = addMoves(s, 5);
+    expect([s.status, s.movesLeft]).toEqual(['playing', 5]);
+    const won = release(drag(fixed(), KITAP), trie);
+    expect(addMoves(won, 5)).toBe(won);
   });
 });

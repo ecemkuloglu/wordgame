@@ -5,7 +5,7 @@ import Animated, { ZoomOut, useAnimatedStyle, useSharedValue, withSpring } from 
 import { LETTER_POINTS, type Tile as TileData } from '@/engine';
 import { colors } from './theme';
 
-export type TileState = 'idle' | 'selected' | 'valid';
+export type TileState = 'idle' | 'selected' | 'valid' | 'hint';
 
 interface Props {
   tile: TileData;
@@ -39,7 +39,7 @@ export function Tile({ tile, x, y, fromY, size, state }: Props) {
     );
   }
 
-  const bg = state === 'valid' ? colors.valid : state === 'selected' ? colors.selected : colors.tile;
+  const bg = { valid: colors.valid, selected: colors.selected, hint: colors.hint, idle: colors.tile }[state];
   const badge = tile.special === 'bomb' ? '✸' : tile.special === 'row' ? '⇔' : null;
   const ring = tile.special === 'bomb' ? colors.bomb : tile.special === 'row' ? colors.row : 'transparent';
 

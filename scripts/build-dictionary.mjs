@@ -164,6 +164,8 @@ function hasKnownStem(w, rank) {
 }
 
 const accepted = new Set();
+/** Every frequency-list word that ended up in the dictionary: used for hints, which should be familiar words. */
+const frequent = new Set();
 const rejected = { notTurkish: 0, length: 0, name: [], noStem: [] };
 let rank = 0;
 for (const raw of read('frequencywords/tr_50k.txt')) {
@@ -173,10 +175,14 @@ for (const raw of read('frequencywords/tr_50k.txt')) {
   const w = plain(lower(tok));
   if (!isTurkish(w)) { rejected.notTurkish++; continue; }
   if (w.length < MIN_LEN || w.length > MAX_LEN) { rejected.length++; continue; }
-  if (roots.has(w)) continue; // already in
+  if (roots.has(w)) {
+    frequent.add(w);
+    continue; // already in
+  }
   if (names.has(w)) { rejected.name.push(w); continue; }
   if (!hasKnownStem(w, rank)) { rejected.noStem.push(w); continue; }
   accepted.add(w);
+  frequent.add(w);
 }
 
 // ---- 5. Combine --------------------------------------------------------------
@@ -190,14 +196,15 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(
   OUT,
   JSON.stringify({
-    version: 1,
+    version: 2,
     sources: 'Zemberek lexicon (Apache-2.0); FrequencyWords tr_50k by Hermit Dave (CC-BY-SA 4.0)',
     count: words.length,
-    words: words.join('\n'),
+    // Familiar everyday words (used for hints) are marked with a leading '*'.
+    words: words.map((w) => (frequent.has(lower(w)) ? '*' + w : w)).join('\n'),
   }),
 );
 
-console.log(`roots: ${roots.size}, common suffixed words: ${accepted.size}, blocked: ${removed}`);
+console.log(`roots: ${roots.size}, common suffixed words: ${accepted.size}, blocked: ${removed}, familiar (for hints): ${words.filter((w) => frequent.has(lower(w))).length}`);
 console.log(`total: ${words.length} words -> ${path.relative(ROOT, OUT)} (${(fs.statSync(OUT).size / 1024).toFixed(0)} KB)`);
 console.log(`rejected from frequency list: names ${rejected.name.length}, no known root ${rejected.noStem.length}, non-Turkish ${rejected.notTurkish}, length ${rejected.length}`);
 if (process.argv.includes('--report')) {

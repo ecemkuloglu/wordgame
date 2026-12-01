@@ -13,6 +13,12 @@ export function GoalsPanel({ level, progress, movesLeft }: { level: LevelDef; pr
         <Text style={styles.movesLabel}>HAMLE</Text>
         <Text style={styles.movesValue}>{movesLeft}</Text>
       </View>
+      {!level.goals.some((g) => g.kind === 'score') && (
+        <View style={styles.moves}>
+          <Text style={styles.movesLabel}>PUAN</Text>
+          <Text style={styles.movesValue}>{progress.score}</Text>
+        </View>
+      )}
       <View style={styles.goals}>
         {level.goals.map((goal, i) => {
           const s = goalStatus(level, goal, progress);

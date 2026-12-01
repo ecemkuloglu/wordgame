@@ -6,6 +6,9 @@ import {
   type TileFactory,
   type Trie,
   allGoalsDone,
+  bestWord,
+  goalStatus,
+  shuffleGrid,
   createLevelGrid,
   emptyProgress,
   ensurePlayable,
@@ -38,6 +41,8 @@ export interface Session {
   /** Set when the level is won. */
   result?: { finalScore: number; stars: 1 | 2 | 3 };
   feedback?: Feedback;
+  /** Path of a hinted word to highlight, cleared when the player starts dragging. */
+  hint?: Pos[];
   /** Increases on every feedback so the UI can re-trigger its animation for repeats. */
   feedbackId: number;
   factory: TileFactory;
@@ -62,7 +67,7 @@ export function newSession(level: LevelDef, trie: Trie): Session {
 /** The finger is over `pos`: start a path, extend it, or step back one tile. */
 export function dragTo(s: Session, pos: Pos): Session {
   if (s.status !== 'playing') return s;
-  if (s.path.length === 0) return isLetterTile(tileAt(s.grid, pos)) ? { ...s, path: [pos] } : s;
+  if (s.path.length === 0) return isLetterTile(tileAt(s.grid, pos)) ? { ...s, path: [pos], hint: undefined } : s;
   const path = stepPath(s.grid, s.path, pos);
   return path === s.path ? s : { ...s, path };
 }
@@ -111,4 +116,31 @@ export function release(s: Session, trie: Trie): Session {
     feedbackId,
     feedback: { kind: 'scored', word: res.word, score: res.score, shuffled: res.shuffled },
   };
+}
+
+// ---- Helpers (paid for with coins by the caller) ------------------------------
+
+/** Rearrange the letters on the board (stones stay put). Costs no move. */
+export function shuffleBoard(s: Session, trie: Trie): Session {
+  if (s.status !== 'playing') return s;
+  const grid = ensurePlayable(shuffleGrid(s.grid, s.factory.random), trie, s.factory).grid;
+  return { ...s, grid, path: [], hint: undefined };
+}
+
+/**
+ * Highlight the word that helps the unfinished goals most (up to 6 letters),
+ * preferring familiar words when a `familiar` set is given.
+ */
+export function showHint(s: Session, trie: Trie, familiar?: Set<string>): Session {
+  if (s.status !== 'playing') return s;
+  const open = s.level.goals.filter((g) => !goalStatus(s.level, g, s.progress).done);
+  const best =
+    (familiar && bestWord(s.grid, trie, open, 6, 1, (w) => familiar.has(w))) || bestWord(s.grid, trie, open, 6);
+  return best ? { ...s, hint: best.path } : s;
+}
+
+/** Add moves; also continues a lost level. */
+export function addMoves(s: Session, n: number): Session {
+  if (s.status === 'won') return s;
+  return { ...s, movesLeft: s.movesLeft + n, status: 'playing' };
 }

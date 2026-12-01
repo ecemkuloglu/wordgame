@@ -11,7 +11,7 @@ interface Props {
 
 /** Thick line through the centres of the selected tiles, drawn as rotated bars. */
 export function PathLine({ layout, path, color }: Props) {
-  const thickness = Math.max(6, layout.tile * 0.18);
+  const thickness = Math.max(5, layout.tile * 0.12);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {path.slice(1).map((p, i) => {
@@ -30,7 +30,7 @@ export function PathLine({ layout, path, color }: Props) {
               height: thickness,
               borderRadius: thickness / 2,
               backgroundColor: color,
-              opacity: 0.75,
+              opacity: 0.55,
               transform: [{ rotate: `${angle}rad` }],
             }}
           />

@@ -18,7 +18,19 @@ export function feedbackText(f: Feedback): string {
 }
 
 /** The word being dragged, or the result of the last word (fades out). */
-export function WordBar({ word, valid, feedback, feedbackId }: { word: string; valid: boolean; feedback?: Feedback; feedbackId: number }) {
+export function WordBar({
+  word,
+  valid,
+  feedback,
+  feedbackId,
+  hintWord,
+}: {
+  word: string;
+  valid: boolean;
+  feedback?: Feedback;
+  feedbackId: number;
+  hintWord?: string;
+}) {
   const opacity = useSharedValue(0);
   useEffect(() => {
     if (feedbackId === 0) return;
@@ -30,6 +42,8 @@ export function WordBar({ word, valid, feedback, feedbackId }: { word: string; v
     <View style={styles.bar}>
       {word ? (
         <Text style={[styles.word, { color: valid ? colors.valid : colors.text }]}>{word}</Text>
+      ) : hintWord ? (
+        <Text style={[styles.word, { color: colors.hint }]}>💡 {hintWord}</Text>
       ) : feedback ? (
         <Animated.Text style={[styles.feedback, { color: feedback.kind === 'scored' ? colors.valid : colors.invalid }, fbStyle]}>
           {feedbackText(feedback)}

@@ -1,51 +1,62 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LEVELS } from '@/levels/levels';
+import { highestUnlocked, totalStars } from '@/progress/progress';
+import { useProgress, useProgressLoaded } from '@/progress/store';
+import { CoinBadge } from '@/ui/CoinBadge';
 import { colors } from '@/ui/theme';
 
-/** Title, play button and a simple level list (saved progress and a map come in Phase 5). */
 export default function HomeScreen() {
+  const loaded = useProgressLoaded();
+  const progress = useProgress();
+  const next = highestUnlocked(progress, LEVELS.length);
+
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.top}>
+        <CoinBadge coins={progress.coins} />
+        <Pressable onPress={() => router.push('/settings')} hitSlop={12} accessibilityLabel="Ayarlar">
+          <Text style={styles.gear}>⚙︎</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.center}>
         <Text style={styles.title}>KELİME</Text>
         <Text style={styles.subtitle}>Harfleri birleştir, tahtayı temizle</Text>
-        <Pressable
-          onPress={() => router.push({ pathname: '/game/[level]', params: { level: '1' } })}
-          style={({ pressed }) => [styles.play, pressed && { transform: [{ scale: 0.97 }] }]}
-          accessibilityRole="button">
-          <Text style={styles.playText}>OYNA</Text>
-        </Pressable>
-
-        <Text style={styles.section}>BÖLÜMLER</Text>
-        <View style={styles.grid}>
-          {LEVELS.map((l) => (
+        {loaded && (
+          <>
             <Pressable
-              key={l.id}
-              onPress={() => router.push({ pathname: '/game/[level]', params: { level: String(l.id) } })}
+              onPress={() => router.push({ pathname: '/game/[level]', params: { level: String(next) } })}
+              style={({ pressed }) => [styles.play, pressed && { transform: [{ scale: 0.97 }] }]}
               accessibilityRole="button"
-              accessibilityLabel={`Bölüm ${l.id}`}
-              style={({ pressed }) => [styles.level, pressed && { opacity: 0.7 }]}>
-              <Text style={styles.levelText}>{l.id}</Text>
+              accessibilityLabel={`Oyna, bölüm ${next}`}>
+              <Text style={styles.playText}>OYNA</Text>
+              <Text style={styles.playLevel}>Bölüm {next}</Text>
             </Pressable>
-          ))}
-        </View>
-      </ScrollView>
+            <Pressable onPress={() => router.push('/map')} style={styles.secondary} accessibilityRole="button">
+              <Text style={styles.secondaryText}>
+                Bölümler · ★ {totalStars(progress)}/{LEVELS.length * 3}
+              </Text>
+            </Pressable>
+          </>
+        )}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  content: { alignItems: 'center', paddingTop: 60, paddingBottom: 40, gap: 8 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8 },
+  gear: { fontSize: 30, color: colors.text },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingBottom: 60 },
   title: { fontSize: 52, fontWeight: '800', color: colors.text, letterSpacing: 6 },
-  subtitle: { fontSize: 16, color: colors.muted, marginBottom: 24 },
-  play: { backgroundColor: colors.accent, paddingHorizontal: 56, paddingVertical: 16, borderRadius: 28 },
+  subtitle: { fontSize: 16, color: colors.muted, marginBottom: 32 },
+  play: { backgroundColor: colors.accent, paddingHorizontal: 56, paddingVertical: 14, borderRadius: 28, alignItems: 'center' },
   playText: { fontSize: 22, fontWeight: '800', color: colors.tileText, letterSpacing: 3 },
-  section: { fontSize: 13, color: colors.muted, letterSpacing: 2, marginTop: 40, marginBottom: 8 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, maxWidth: 360 },
-  level: { width: 56, height: 56, borderRadius: 16, backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
-  levelText: { fontSize: 20, fontWeight: '800', color: colors.text },
+  playLevel: { fontSize: 13, fontWeight: '700', color: colors.tileText, opacity: 0.7 },
+  secondary: { marginTop: 16, paddingVertical: 12, paddingHorizontal: 24, borderRadius: 20, backgroundColor: colors.panel },
+  secondaryText: { color: colors.text, fontSize: 16, fontWeight: '700' },
 });
