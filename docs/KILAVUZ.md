@@ -208,5 +208,3 @@ Türkçe harfler tam desteklenir: **I/ı ve İ/i farklı harflerdir.** *ILIK* il
 | Ekranlar | `src/app/`, `src/ui/` |
 | Sözlüğü yeniden üretmek | `npm run build:dict` |
 | Bölüm 1–30 hamle/yıldız ayarı | `CALIBRATE=1 npx jest src/levels/__tests__/calibrate.test.ts` |
-
-Ayrıntılı geliştirme planı için: [PLAN.md](PLAN.md)

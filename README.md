@@ -2,8 +2,6 @@
 
 A level-based Turkish word game for iOS and Android. Drag a path through neighbouring letters on a grid to make a word. The tiles clear, the tiles above fall down, and new letters drop in. Each level has goals and a move limit.
 
-Plan: [docs/PLAN.md](docs/PLAN.md)
-
 ## Commands
 
 ```bash
