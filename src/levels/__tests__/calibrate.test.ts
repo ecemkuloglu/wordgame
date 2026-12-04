@@ -1,19 +1,19 @@
 /**
  * Not a real test: run with CALIBRATE=1 to print suggested move limits and
- * star thresholds for every level (see src/levels/levels.ts).
+ * star thresholds for the hand-made levels 1–30 (see src/levels/levels.ts).
  *   CALIBRATE=1 npx jest src/levels/__tests__/calibrate.test.ts
  */
 import file from '../../../assets/dict/tr.json';
 import { type DictionaryFile, trieFromDictionary } from '@/engine';
 import { runBot } from '../bot';
-import { LEVELS } from '../levels';
+import { HAND_LEVELS } from '../levels';
 
 const round50 = (n: number) => Math.round(n / 50) * 50;
 
 (process.env.CALIBRATE ? it : it.skip)('calibrate', () => {
   const trie = trieFromDictionary(file as DictionaryFile);
   const out: Record<number, { moves: number; stars: [number, number] }> = {};
-  for (const l of LEVELS) {
+  for (const l of HAND_LEVELS) {
     const need = runBot({ ...l, moves: 60 }, trie, 'casual');
     if (!need.won) {
       console.log(`level ${l.id}: casual bot cannot win even with 60 moves`);

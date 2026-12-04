@@ -3,6 +3,7 @@ import { type ComponentRef, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CHAPTER_SIZE, chapterName } from '@/levels/chapters';
 import { LEVELS } from '@/levels/levels';
 import { highestUnlocked, totalStars } from '@/progress/progress';
 import { useProgress } from '@/progress/store';
@@ -11,6 +12,7 @@ import { colors } from '@/ui/theme';
 
 const NODE = 64;
 const STEP = 96; // vertical distance between levels
+const CHAPTER_GAP = 56; // extra space above each group of ten, for its name
 
 /** Winding path of level nodes. Won levels show their stars; the next level is highlighted. */
 export default function MapScreen() {
@@ -21,7 +23,7 @@ export default function MapScreen() {
 
   const mapWidth = Math.min(width, 460);
   const amp = (mapWidth - NODE) / 2 - 36;
-  const pos = (i: number) => ({ x: mapWidth / 2 + amp * Math.sin(i * 0.9) - NODE / 2, y: 40 + i * STEP });
+  const pos = (i: number) => ({ x: mapWidth / 2 + amp * Math.sin(i * 0.9) - NODE / 2, y: 40 + i * STEP + Math.floor(i / CHAPTER_SIZE) * CHAPTER_GAP + CHAPTER_GAP });
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -38,7 +40,7 @@ export default function MapScreen() {
 
       <ScrollView
         ref={scroll}
-        contentContainerStyle={{ width: mapWidth, height: 80 + LEVELS.length * STEP, alignSelf: 'center' }}
+        contentContainerStyle={{ width: mapWidth, height: 80 + LEVELS.length * STEP + Math.ceil(LEVELS.length / CHAPTER_SIZE) * CHAPTER_GAP, alignSelf: 'center' }}
         onContentSizeChange={() => scroll.current?.scrollTo({ y: Math.max(0, pos(current - 1).y - 200), animated: false })}>
         {LEVELS.slice(1).map((l, i) => {
           const a = pos(i);
@@ -60,6 +62,13 @@ export default function MapScreen() {
             />
           );
         })}
+        {LEVELS.filter((_, i) => i % CHAPTER_SIZE === 0).map((l, ch) => (
+          <View key={`chapter-${ch}`} style={[styles.chapter, { top: pos(ch * CHAPTER_SIZE).y - CHAPTER_GAP + 4 }]}>
+            <Text style={styles.chapterText}>
+              {chapterName(ch)} · {l.id}–{Math.min(l.id + CHAPTER_SIZE - 1, LEVELS.length)}
+            </Text>
+          </View>
+        ))}
         {LEVELS.map((l, i) => {
           const p = pos(i);
           const rec = progress.levels[l.id];
@@ -100,6 +109,22 @@ const styles = StyleSheet.create({
   back: { fontSize: 40, color: colors.text, lineHeight: 42, width: 40 },
   title: { fontSize: 22, fontWeight: '800', color: colors.text },
   stars: { color: colors.accent, fontSize: 16, fontWeight: '700', textAlign: 'center', marginVertical: 6 },
+  chapter: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  chapterText: {
+    color: colors.text,
+    fontSize: 15,
+    fontWeight: '800',
+    backgroundColor: colors.panel,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
   link: { position: 'absolute', height: 6, borderRadius: 3, backgroundColor: colors.panel },
   nodeWrap: { position: 'absolute', width: NODE, alignItems: 'center' },
   node: {

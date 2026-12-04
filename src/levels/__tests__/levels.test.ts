@@ -6,8 +6,8 @@ import { LEVELS, getLevel } from '../levels';
 const trie = trieFromDictionary(file as DictionaryFile);
 
 describe('level data', () => {
-  it('has levels 1–30 in order', () => {
-    expect(LEVELS.map((l) => l.id)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+  it('has levels 1–100 in order', () => {
+    expect(LEVELS.map((l) => l.id)).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
     expect(getLevel(7)?.id).toBe(7);
   });
 

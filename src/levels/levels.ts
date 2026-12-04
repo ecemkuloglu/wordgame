@@ -1,4 +1,5 @@
 import type { LevelDef } from '@/engine';
+import generated from './generated.json';
 
 /*
  * The first 30 levels. Layout key: '.' tile, '#' tile on ice, 'o' stone, '@' stone on ice.
@@ -9,7 +10,8 @@ import type { LevelDef } from '@/engine';
 
 const plain = (...rows: string[]) => rows;
 
-export const LEVELS: LevelDef[] = [
+/** Levels 1–30, made by hand. */
+export const HAND_LEVELS: LevelDef[] = [
   // 1–6: learn to make words, then longer words
   { id: 1, moves: 8, seed: 101, goals: [{ kind: 'score', target: 300 }], stars: [650, 800] },
   { id: 2, moves: 8, seed: 102, goals: [{ kind: 'score', target: 500 }], stars: [800, 950] },
@@ -106,6 +108,9 @@ export const LEVELS: LevelDef[] = [
     layout: plain('.......', '.o.o.o.', '.......', '#.....#', '.#...#.', '..#.#..', '...#...', '##...##'),
   },
 ];
+
+/** Levels 31–100 come from src/levels/design.ts (see the GENERATE note there). */
+export const LEVELS: LevelDef[] = [...HAND_LEVELS, ...(generated as LevelDef[])];
 
 export function getLevel(id: number): LevelDef | undefined {
   return LEVELS.find((l) => l.id === id);

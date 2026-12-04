@@ -147,7 +147,7 @@ Jetonun yetmediğinde düğmeler soluk görünür ve basılamaz.
 ## 9. Ekranlar
 
 - **Ana ekran:** Jeton sayın, **OYNA** (sıradaki bölüme gider), **Bölümler** (toplam yıldızınla) ve ⚙︎ Ayarlar.
-- **Bölümler (harita):** Kıvrımlı bir yol üzerinde bölümler.
+- **Bölümler (harita):** Kıvrımlı bir yol üzerinde 100 bölüm, 10'arlı gruplar halinde (İlk Adımlar, Taş Ocağı, Karma, Yükseliş, Buzul, Kayalık, Fırtına, Zirve Yolu, Doruk, Ustalık).
   - Krem renkli daireler: geçtiğin bölümler, altında yıldızların
   - Altın renkli, büyük daire: sıradaki bölüm
   - 🔒: kilitli bölümler
@@ -201,10 +201,12 @@ Türkçe harfler tam desteklenir: **I/ı ve İ/i farklı harflerdir.** *ILIK* il
 | Konu | Dosya |
 |---|---|
 | Oyun kuralları (tahta, kelime yolu, puan, buz, taş) | `src/engine/` |
-| Bölümler | `src/levels/levels.ts` |
+| Bölümler 1–30 (elle) | `src/levels/levels.ts` |
+| Bölümler 31–100 (kurallarla üretilir) | `src/levels/design.ts` → `src/levels/generated.json` |
+| Bölümleri yeniden üretmek | `GENERATE=1 npx jest src/levels/__tests__/generate.test.ts` |
 | Jeton, yıldız, kilit kuralları | `src/progress/progress.ts` |
 | Ekranlar | `src/app/`, `src/ui/` |
 | Sözlüğü yeniden üretmek | `npm run build:dict` |
-| Bölüm hamle/yıldız ayarı | `CALIBRATE=1 npx jest src/levels/__tests__/calibrate.test.ts` |
+| Bölüm 1–30 hamle/yıldız ayarı | `CALIBRATE=1 npx jest src/levels/__tests__/calibrate.test.ts` |
 
 Ayrıntılı geliştirme planı için: [PLAN.md](PLAN.md)
